@@ -1,0 +1,457 @@
+<!--
+  MVPCluster Landing Page (single-file)
+  Style: Matrix green + violet/purple accents on black
+  Usage:
+    - Save as: index.html
+    - Open locally in browser, or publish via GitHub Pages / any static host
+-->
+
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="MVPCluster: a simple playground for demos, prototypes and experiments." />
+  <title>mvpcluster.online</title>
+
+  <!-- ====== Fonts (system-safe). If you want a Matrix feel, you can later swap to a mono font. ====== -->
+
+  <style>
+    /* =========================
+       1) Theme + Reset
+       ========================= */
+    :root{
+      --bg: #06080a;
+      --panel: rgba(12, 16, 20, 0.75);
+      --border: rgba(160, 255, 200, 0.18);
+
+      --matrix: #43ff8e;         /* green */
+      --matrix-dim: rgba(67,255,142,0.22);
+      --purple: #b06cff;         /* violet */
+      --magenta: #ff4fd8;        /* purple/pink */
+      --white: #eaf7f0;
+      --muted: rgba(234,247,240,0.72);
+
+      --shadow: 0 18px 50px rgba(0,0,0,0.55);
+      --radius: 18px;
+      --maxw: 980px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      background: radial-gradient(1200px 600px at 18% 20%, rgba(67,255,142,0.12), transparent 55%),
+                  radial-gradient(900px 500px at 78% 28%, rgba(176,108,255,0.16), transparent 55%),
+                  radial-gradient(1200px 700px at 60% 82%, rgba(255,79,216,0.08), transparent 55%),
+                  var(--bg);
+      color: var(--white);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    a{ color: inherit; text-decoration: none; }
+    .container{
+      width: min(var(--maxw), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* =========================
+       2) Subtle "Matrix grid" overlay
+       ========================= */
+    .grid-overlay{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(to right, rgba(67,255,142,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(67,255,142,0.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mix-blend-mode: screen;
+    }
+
+    /* =========================
+       3) Top bar
+       ========================= */
+    header{
+      padding: 18px 0;
+    }
+    .topbar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .badge{
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(0,0,0,0.25);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .nav{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* =========================
+       4) Buttons
+       ========================= */
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35);
+      color: var(--white);
+      font-weight: 600;
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(67,255,142,0.45);
+      box-shadow: 0 10px 26px rgba(67,255,142,0.10);
+      background: rgba(0,0,0,0.46);
+    }
+    .btn.primary{
+      border: 1px solid rgba(67,255,142,0.55);
+      background: linear-gradient(135deg, rgba(67,255,142,0.22), rgba(176,108,255,0.18));
+      box-shadow: 0 18px 40px rgba(67,255,142,0.08);
+    }
+    .btn.primary:hover{
+      border-color: rgba(255,79,216,0.45);
+      box-shadow: 0 18px 55px rgba(176,108,255,0.14);
+    }
+
+    /* =========================
+       5) Hero
+       ========================= */
+    .hero{
+      padding: 36px 0 20px;
+    }
+    .hero-card{
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(12,16,20,0.75), rgba(0,0,0,0.55));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      padding: 28px;
+    }
+    .hero-card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(900px 320px at 20% 0%, rgba(67,255,142,0.22), transparent 60%),
+        radial-gradient(900px 320px at 80% 20%, rgba(176,108,255,0.22), transparent 60%),
+        radial-gradient(900px 320px at 55% 100%, rgba(255,79,216,0.14), transparent 60%);
+      pointer-events:none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+    }
+    .hero-inner{
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px){
+      .hero-inner{ grid-template-columns: 1fr; }
+    }
+
+    h1{
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.06;
+      letter-spacing: -0.5px;
+    }
+    .glow{
+      text-shadow:
+        0 0 22px rgba(67,255,142,0.22),
+        0 0 34px rgba(176,108,255,0.14);
+    }
+    .sub{
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 15.5px;
+      max-width: 62ch;
+    }
+    .pill-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+    .pill{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(67,255,142,0.22);
+      background: rgba(0,0,0,0.30);
+      color: rgba(234,247,240,0.88);
+    }
+    .pill.purple{ border-color: rgba(176,108,255,0.28); }
+    .pill.magenta{ border-color: rgba(255,79,216,0.22); }
+
+    .cta-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* =========================
+       6) Right-side "status" panel
+       ========================= */
+    .status{
+      border-radius: 16px;
+      border: 1px solid rgba(176,108,255,0.24);
+      background: rgba(0,0,0,0.40);
+      padding: 16px;
+    }
+    .status h3{
+      margin: 0 0 10px;
+      font-size: 14px;
+      letter-spacing: 0.25px;
+      color: rgba(234,247,240,0.9);
+    }
+    .kv{
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 8px 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .k{
+      color: rgba(234,247,240,0.75);
+    }
+    .v{
+      color: rgba(234,247,240,0.92);
+      word-break: break-word;
+    }
+    .dot{
+      display:inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--matrix);
+      box-shadow: 0 0 14px rgba(67,255,142,0.45);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    /* =========================
+       7) Feature tiles
+       ========================= */
+    .section{
+      padding: 18px 0 34px;
+    }
+    .tiles{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 900px){
+      .tiles{ grid-template-columns: 1fr; }
+    }
+    .tile{
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.32);
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+    }
+    .tile h4{
+      margin: 0 0 6px;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+    .tile p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* =========================
+       8) Footer
+       ========================= */
+    footer{
+      padding: 22px 0 28px;
+      color: rgba(234,247,240,0.55);
+      font-size: 12.5px;
+    }
+    .footer-row{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(67,255,142,0.10);
+      padding-top: 14px;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- =========================
+       Header / Topbar
+       ========================= -->
+
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <span class="mono" style="color: var(--matrix);">mvpcluster</span>
+          <span class="badge">playground</span>
+        </div>
+
+```
+    <!-- Minimal nav — keep or remove -->
+    <nav class="nav" aria-label="primary">
+      <a class="btn" href="#demos">Demos</a>
+      <a class="btn" href="#about">About</a>
+      <a class="btn primary" href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </div>
+</div>
+```
+
+  </header>
+
+  <!-- =========================
+       Hero
+       ========================= -->
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-inner">
+            <!-- Left: pitch -->
+            <div>
+              <h1 class="glow">
+                Prototypes. Demos. Experiments.
+                <span style="color: var(--matrix);">Fast.</span>
+              </h1>
+              <p class="sub">
+                <span class="mono" style="color: rgba(234,247,240,0.9);">mvpcluster.online</span>
+                is a minimal launchpad for sharing working MVPs with business owners and investors — clean links, clear outcomes, quick iterations.
+              </p>
+
+```
+          <div class="pill-row">
+            <span class="pill">#labs</span>
+            <span class="pill purple">#automation</span>
+            <span class="pill magenta">#ai-applied</span>
+            <span class="pill">#demo-links</span>
+          </div>
+
+          <div class="cta-row" id="demos">
+            <a class="btn primary" href="#" onclick="alert('Add your first demo URL here.'); return false;">Open Demo #1</a>
+            <a class="btn" href="mailto:hello@mvpcluster.online">Request Access</a>
+            <a class="btn" href="#about">What is this?</a>
+          </div>
+
+          <div style="margin-top:14px; color: rgba(234,247,240,0.58); font-size: 12.5px;">
+            Tip: keep this page static + host each demo in its own subdomain (e.g. <span class="mono">restaurant.mvpcluster.online</span>).
+          </div>
+        </div>
+
+        <!-- Right: status panel -->
+        <aside class="status" aria-label="status">
+          <h3><span class="dot"></span>Sandbox Status</h3>
+          <div class="kv">
+            <div class="k">Stage</div><div class="v">MVP / Proof-of-Concept</div>
+            <div class="k">Purpose</div><div class="v">Share links + validate ideas</div>
+            <div class="k">Stack</div><div class="v mono">static + subdomains</div>
+            <div class="k">Time</div><div class="v">quick iterations</div>
+          </div>
+
+          <div style="margin-top: 14px; border-top: 1px solid rgba(176,108,255,0.16); padding-top: 12px;">
+            <a class="btn" href="#" onclick="navigator.clipboard?.writeText('https://mvpcluster.online'); alert('Link copied (if your browser allows it).'); return false;">
+              Copy link
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================
+     Minimal “About / Next” tiles
+     ========================= -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="tiles">
+      <div class="tile">
+        <h4 style="color: var(--matrix);">1) One page, zero noise</h4>
+        <p>Just enough to start the repo and have something live for sharing.</p>
+      </div>
+      <div class="tile">
+        <h4 style="color: var(--purple);">2) Demos as subdomains</h4>
+        <p>Each prototype gets its own link and identity without cluttering the homepage.</p>
+      </div>
+      <div class="tile">
+        <h4 style="color: var(--magenta);">3) Tangible outcomes</h4>
+        <p>Every demo should answer: “what improves?” (time, sales, ops, visibility).</p>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+  </main>
+
+  <!-- =========================
+       Footer
+       ========================= -->
+
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <div>© <span id="y"></span> <span class="mono">mvpcluster.online</span></div>
+        <div class="mono" style="opacity: 0.85;">matrix-green ✕ violet ✕ black</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================
+       Tiny JS (optional)
+       ========================= -->
+
+  <script>
+    // Year auto-update
+    document.getElementById('y').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
