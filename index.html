@@ -1,35 +1,34 @@
 <!--
   MVPCluster Landing Page (single-file)
   Style: Matrix green + violet/purple accents on black
-  Usage:
-    - Save as: index.html
-    - Open locally in browser, or publish via GitHub Pages / any static host
+  Purpose:
+    - Minimal launchpad for demos, prototypes and experiments
+    - Add "Labs" area for RoommateAndFlatFinder (Spanish/English demo)
+
+  Suggested structure on Vercel:
+    /index.html
+    /roommateandflatfinder/index.html
+    /roommateandflatfinder/index-eng.html
 -->
 
 <!doctype html>
-
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content="MVPCluster: a simple playground for demos, prototypes and experiments." />
+  <meta name="description" content="mvpcluster.online: a minimal launchpad for sharing working MVPs with business owners and investors — clean links, clear outcomes, quick iterations." />
   <title>mvpcluster.online</title>
 
-  <!-- ====== Fonts (system-safe). If you want a Matrix feel, you can later swap to a mono font. ====== -->
-
   <style>
-    /* =========================
-       1) Theme + Reset
-       ========================= */
     :root{
       --bg: #06080a;
       --panel: rgba(12, 16, 20, 0.75);
       --border: rgba(160, 255, 200, 0.18);
 
-      --matrix: #43ff8e;         /* green */
+      --matrix: #43ff8e;
       --matrix-dim: rgba(67,255,142,0.22);
-      --purple: #b06cff;         /* violet */
-      --magenta: #ff4fd8;        /* purple/pink */
+      --purple: #b06cff;
+      --magenta: #ff4fd8;
       --white: #eaf7f0;
       --muted: rgba(234,247,240,0.72);
 
@@ -58,9 +57,7 @@
       margin: 0 auto;
     }
 
-    /* =========================
-       2) Subtle "Matrix grid" overlay
-       ========================= */
+    /* Matrix grid overlay */
     .grid-overlay{
       position: fixed;
       inset: 0;
@@ -73,12 +70,8 @@
       mix-blend-mode: screen;
     }
 
-    /* =========================
-       3) Top bar
-       ========================= */
-    header{
-      padding: 18px 0;
-    }
+    /* Top bar */
+    header{ padding: 18px 0; }
     .topbar{
       display: flex;
       align-items: center;
@@ -107,9 +100,7 @@
       justify-content: flex-end;
     }
 
-    /* =========================
-       4) Buttons
-       ========================= */
+    /* Buttons */
     .btn{
       display: inline-flex;
       align-items: center;
@@ -124,6 +115,7 @@
       transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
       user-select: none;
       white-space: nowrap;
+      cursor: pointer;
     }
     .btn:hover{
       transform: translateY(-1px);
@@ -141,12 +133,8 @@
       box-shadow: 0 18px 55px rgba(176,108,255,0.14);
     }
 
-    /* =========================
-       5) Hero
-       ========================= */
-    .hero{
-      padding: 36px 0 20px;
-    }
+    /* Hero */
+    .hero{ padding: 36px 0 18px; }
     .hero-card{
       position: relative;
       border-radius: var(--radius);
@@ -221,9 +209,7 @@
       margin-top: 10px;
     }
 
-    /* =========================
-       6) Right-side "status" panel
-       ========================= */
+    /* Status panel */
     .status{
       border-radius: 16px;
       border: 1px solid rgba(176,108,255,0.24);
@@ -243,13 +229,8 @@
       font-size: 13px;
       color: var(--muted);
     }
-    .k{
-      color: rgba(234,247,240,0.75);
-    }
-    .v{
-      color: rgba(234,247,240,0.92);
-      word-break: break-word;
-    }
+    .k{ color: rgba(234,247,240,0.75); }
+    .v{ color: rgba(234,247,240,0.92); word-break: break-word; }
     .dot{
       display:inline-block;
       width: 8px;
@@ -261,12 +242,28 @@
       vertical-align: middle;
     }
 
-    /* =========================
-       7) Feature tiles
-       ========================= */
-    .section{
-      padding: 18px 0 34px;
+    /* Sections */
+    .section{ padding: 18px 0 34px; }
+    .section-title{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
+    .section-title h2{
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+    .section-title p{
+      margin: 0;
+      color: rgba(234,247,240,0.55);
+      font-size: 12.5px;
+    }
+
+    /* About tiles */
     .tiles{
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -294,9 +291,90 @@
       font-size: 13.5px;
     }
 
-    /* =========================
-       8) Footer
-       ========================= */
+    /* Demo cards (NEW) */
+    .demo-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px){
+      .demo-grid{ grid-template-columns: 1fr; }
+    }
+    .demo-card{
+      border-radius: 16px;
+      border: 1px solid rgba(176,108,255,0.22);
+      background: rgba(0,0,0,0.34);
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .demo-card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(520px 220px at 18% 10%, rgba(67,255,142,0.10), transparent 60%),
+        radial-gradient(520px 220px at 82% 25%, rgba(176,108,255,0.14), transparent 60%),
+        radial-gradient(520px 220px at 55% 95%, rgba(255,79,216,0.08), transparent 60%);
+      pointer-events:none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+    }
+    .demo-inner{ position: relative; }
+    .demo-top{
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .demo-name{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .tag{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11.5px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(67,255,142,0.22);
+      background: rgba(0,0,0,0.35);
+      color: rgba(234,247,240,0.86);
+      white-space: nowrap;
+    }
+    .tag.purple{ border-color: rgba(176,108,255,0.28); }
+    .tag.magenta{ border-color: rgba(255,79,216,0.22); }
+    .demo-desc{
+      margin: 0 0 12px;
+      color: rgba(234,247,240,0.72);
+      font-size: 13.5px;
+      max-width: 75ch;
+    }
+    .demo-kv{
+      display:grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px 10px;
+      font-size: 12.5px;
+      color: rgba(234,247,240,0.70);
+      padding: 10px 0 12px;
+      border-top: 1px solid rgba(160,255,200,0.08);
+      border-bottom: 1px solid rgba(160,255,200,0.08);
+      margin-bottom: 12px;
+    }
+    .demo-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Footer */
     footer{
       padding: 22px 0 28px;
       color: rgba(234,247,240,0.55);
@@ -315,16 +393,12 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
   </style>
-
 </head>
 
 <body>
   <div class="grid-overlay" aria-hidden="true"></div>
 
-  <!-- =========================
-       Header / Topbar
-       ========================= -->
-
+  <!-- Header -->
   <header>
     <div class="container">
       <div class="topbar">
@@ -333,108 +407,181 @@
           <span class="badge">playground</span>
         </div>
 
-```
-    <!-- Minimal nav — keep or remove -->
-    <nav class="nav" aria-label="primary">
-      <a class="btn" href="#demos">Demos</a>
-      <a class="btn" href="#about">About</a>
-      <a class="btn primary" href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
-    </nav>
-  </div>
-</div>
-```
-
+        <nav class="nav" aria-label="primary">
+          <a class="btn" href="#labs">Labs</a>
+          <a class="btn" href="#about">About</a>
+          <a class="btn primary" href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </div>
   </header>
 
-  <!-- =========================
-       Hero
-       ========================= -->
-
+  <!-- Hero -->
   <main>
     <section class="hero">
       <div class="container">
         <div class="hero-card">
           <div class="hero-inner">
-            <!-- Left: pitch -->
             <div>
               <h1 class="glow">
                 Prototypes. Demos. Experiments.
                 <span style="color: var(--matrix);">Fast.</span>
               </h1>
+
               <p class="sub">
                 <span class="mono" style="color: rgba(234,247,240,0.9);">mvpcluster.online</span>
                 is a minimal launchpad for sharing working MVPs with business owners and investors — clean links, clear outcomes, quick iterations.
               </p>
 
-```
-          <div class="pill-row">
-            <span class="pill">#labs</span>
-            <span class="pill purple">#automation</span>
-            <span class="pill magenta">#ai-applied</span>
-            <span class="pill">#demo-links</span>
-          </div>
+              <div class="pill-row">
+                <span class="pill">#labs</span>
+                <span class="pill purple">#automation</span>
+                <span class="pill magenta">#ai-applied</span>
+                <span class="pill">#demo-links</span>
+              </div>
 
-          <div class="cta-row" id="demos">
-            <a class="btn primary" href="#" onclick="alert('Add your first demo URL here.'); return false;">Open Demo #1</a>
-            <a class="btn" href="mailto:hello@mvpcluster.online">Request Access</a>
-            <a class="btn" href="#about">What is this?</a>
-          </div>
+              <div class="cta-row">
+                <a class="btn primary" href="#labs">Open Labs</a>
+                <a class="btn" href="mailto:hello@mvpcluster.online">Request Access</a>
+                <a class="btn" href="#about">What is this?</a>
+              </div>
 
-          <div style="margin-top:14px; color: rgba(234,247,240,0.58); font-size: 12.5px;">
-            Tip: keep this page static + host each demo in its own subdomain (e.g. <span class="mono">restaurant.mvpcluster.online</span>).
+              <div style="margin-top:14px; color: rgba(234,247,240,0.58); font-size: 12.5px;">
+                Tip: keep this page static + host each demo in its own subdomain (e.g. <span class="mono">restaurant.mvpcluster.online</span>).
+              </div>
+            </div>
+
+            <aside class="status" aria-label="status">
+              <h3><span class="dot"></span>Sandbox Status</h3>
+              <div class="kv">
+                <div class="k">Stage</div><div class="v">MVP / Proof-of-Concept</div>
+                <div class="k">Purpose</div><div class="v">Share links + validate ideas</div>
+                <div class="k">Stack</div><div class="v mono">static + subdomains</div>
+                <div class="k">Time</div><div class="v">quick iterations</div>
+              </div>
+
+              <div style="margin-top: 14px; border-top: 1px solid rgba(176,108,255,0.16); padding-top: 12px;">
+                <a class="btn" href="#" onclick="copyLink(); return false;">Copy link</a>
+              </div>
+            </aside>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Right: status panel -->
-        <aside class="status" aria-label="status">
-          <h3><span class="dot"></span>Sandbox Status</h3>
-          <div class="kv">
-            <div class="k">Stage</div><div class="v">MVP / Proof-of-Concept</div>
-            <div class="k">Purpose</div><div class="v">Share links + validate ideas</div>
-            <div class="k">Stack</div><div class="v mono">static + subdomains</div>
-            <div class="k">Time</div><div class="v">quick iterations</div>
+    <!-- =========================
+         NEW: Labs / Demos Area
+         ========================= -->
+    <section class="section" id="labs">
+      <div class="container">
+        <div class="section-title">
+          <h2 class="mono">Labs / Demos</h2>
+          <p>Clean links, clear outcomes — each demo answers “what improves?”</p>
+        </div>
+
+        <div class="demo-grid">
+
+          <!-- RoommateAndFlatFinder -->
+          <div class="demo-card">
+            <div class="demo-inner">
+              <div class="demo-top">
+                <div class="demo-name">
+                  <span style="color: var(--matrix);">RoommateAndFlatFinder</span>
+                  <span class="tag purple">#marketplace</span>
+                  <span class="tag magenta">#ai-search</span>
+                  <span class="tag">#international</span>
+                </div>
+                <span class="badge">Featured</span>
+              </div>
+
+              <p class="demo-desc">
+                Marketplace MVP for foreigners moving to Chile (work/study): two flows (Tenant / Landlord),
+                “app-like” UI, language switch (ES/EN), and AI-assisted smart search concept.
+              </p>
+
+              <div class="demo-kv">
+                <div class="k">Stage</div><div class="v">MVP / Landing + UI simulation</div>
+                <div class="k">Outcome</div><div class="v">Validate interest + collect early access requests</div>
+                <div class="k">Stack</div><div class="v mono">static HTML + localStorage + chart</div>
+                <div class="k">Path</div><div class="v mono">/roommateandflatfinder/</div>
+              </div>
+                <div class="demo-actions">
+                  <a class="btn primary" href="https://www.roommateandflatfinder.cl/index.html" target="_blank" rel="noreferrer">
+                    Open Demo (ES)
+                  </a>
+                  <a class="btn" href="https://www.roommateandflatfinder.cl/index-eng.html" target="_blank" rel="noreferrer">
+                    Open Demo (EN)
+                  </a>
+                  <a class="btn" href="#" onclick="alert('Outcome: faster, safer matching for foreigners vs hostels — less friction, better compatibility, AI-assisted screening.'); return false;">
+                    What improves?
+                  </a>
+                </div>
+            </div>
           </div>
 
-          <div style="margin-top: 14px; border-top: 1px solid rgba(176,108,255,0.16); padding-top: 12px;">
-            <a class="btn" href="#" onclick="navigator.clipboard?.writeText('https://mvpcluster.online'); alert('Link copied (if your browser allows it).'); return false;">
-              Copy link
-            </a>
+          <!-- Placeholder for the next demo -->
+          <div class="demo-card">
+            <div class="demo-inner">
+              <div class="demo-top">
+                <div class="demo-name">
+                  <span style="color: var(--purple);">Next Prototype</span>
+                  <span class="tag">#automation</span>
+                  <span class="tag purple">#ops</span>
+                  <span class="tag magenta">#demo</span>
+                </div>
+                <span class="badge">Queued</span>
+              </div>
+
+              <p class="demo-desc">
+                Slot reserved for the next experiment. Keep it tiny, keep it measurable.
+                If it can be shown in 60 seconds, it belongs here.
+              </p>
+
+              <div class="demo-kv">
+                <div class="k">Stage</div><div class="v">Idea → Prototype</div>
+                <div class="k">Outcome</div><div class="v">One clear metric (time, sales, visibility)</div>
+                <div class="k">Stack</div><div class="v mono">static / subdomain ready</div>
+                <div class="k">Link</div><div class="v mono">yourdemo.mvpcluster.online</div>
+              </div>
+
+              <div class="demo-actions">
+                <a class="btn primary" href="#" onclick="alert('Add your next demo link here.'); return false;">Add Demo</a>
+                <a class="btn" href="mailto:hello@mvpcluster.online">Pitch your idea</a>
+              </div>
+            </div>
           </div>
-        </aside>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- =========================
-     Minimal “About / Next” tiles
-     ========================= -->
-<section class="section" id="about">
-  <div class="container">
-    <div class="tiles">
-      <div class="tile">
-        <h4 style="color: var(--matrix);">1) One page, zero noise</h4>
-        <p>Just enough to start the repo and have something live for sharing.</p>
-      </div>
-      <div class="tile">
-        <h4 style="color: var(--purple);">2) Demos as subdomains</h4>
-        <p>Each prototype gets its own link and identity without cluttering the homepage.</p>
-      </div>
-      <div class="tile">
-        <h4 style="color: var(--magenta);">3) Tangible outcomes</h4>
-        <p>Every demo should answer: “what improves?” (time, sales, ops, visibility).</p>
-      </div>
-    </div>
-  </div>
-</section>
-```
+        </div>
 
+        <div style="margin-top:14px; color: rgba(234,247,240,0.58); font-size: 12.5px;">
+          Tip: keep this page static. Each demo can live in a folder (<span class="mono">/roommateandflatfinder/</span>)
+          or move later to its own subdomain.
+        </div>
+      </div>
+    </section>
+
+    <!-- About / Next tiles -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="tiles">
+          <div class="tile">
+            <h4 style="color: var(--matrix);">1) One page, zero noise</h4>
+            <p>Just enough to start the repo and have something live for sharing.</p>
+          </div>
+          <div class="tile">
+            <h4 style="color: var(--purple);">2) Demos as subdomains</h4>
+            <p>Each prototype gets its own link and identity without cluttering the homepage.</p>
+          </div>
+          <div class="tile">
+            <h4 style="color: var(--magenta);">3) Tangible outcomes</h4>
+            <p>Every demo should answer: “what improves?” (time, sales, ops, visibility).</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- =========================
-       Footer
-       ========================= -->
-
+  <!-- Footer -->
   <footer>
     <div class="container">
       <div class="footer-row">
@@ -444,14 +591,17 @@
     </div>
   </footer>
 
-  <!-- =========================
-       Tiny JS (optional)
-       ========================= -->
-
   <script>
-    // Year auto-update
     document.getElementById('y').textContent = new Date().getFullYear();
-  </script>
 
+    function copyLink(){
+      const url = 'https://mvpcluster.online';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => alert('Link copied ✅'));
+      } else {
+        alert(url);
+      }
+    }
+  </script>
 </body>
 </html>
