@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Fleet dashboard demo (London) — speed, miles, violations/sec, fuel used, fuel tank. 10 vehicles simulated." />
+  <title>OCV Fleet Dashboard Demo — London</title>
+
+  <style>
+    :root{
+      --bg: #07101a;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --line: rgba(255,255,255,0.14);
+
+      --blue: #0A5BFF;     /* OCV Electric Trust */
+      --yellow: #FFC400;
+      --white: #FFFFFF;
+      --muted: rgba(255,255,255,0.72);
+
+      --good: #36d399;
+      --warn: #fbbf24;
+      --bad:  #fb7185;
+
+      --shadow: 0 22px 70px rgba(0,0,0,0.55);
+      --shadow2: 0 14px 42px rgba(0,0,0,0.42);
+
+      --radius: 18px;
+      --maxw: 1220px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--white);
+      background:
+        radial-gradient(1100px 600px at 15% 18%, rgba(10,91,255,0.35), transparent 55%),
+        radial-gradient(900px 520px at 85% 22%, rgba(255,196,0,0.18), transparent 60%),
+        radial-gradient(1100px 650px at 55% 90%, rgba(10,91,255,0.10), transparent 55%),
+        var(--bg);
+      overflow-x:hidden;
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    .wrap{
+      width: min(var(--maxw), calc(100% - 40px));
+      margin: 0 auto;
+      padding: 22px 0 70px;
+    }
+
+    .grid{
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      opacity: .12;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mix-blend-mode: overlay;
+    }
+
+    /* Topbar */
+    .topbar{
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.28);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 260px;
+    }
+    .mark{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255,255,255,0.35), transparent 42%),
+        linear-gradient(135deg, var(--blue), #1c74ff 55%, rgba(255,196,0,0.9));
+      box-shadow: 0 18px 60px rgba(10,91,255,0.25);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .brand h1{
+      margin:0;
+      font-size: 13.5px;
+      letter-spacing: .45px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .brand p{
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: rgba(255,255,255,0.70);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .2px;
+      cursor:pointer;
+      user-select:none;
+      transition: 160ms ease;
+      white-space:nowrap;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,196,0,0.55);
+    }
+    .btn.primary{
+      border: 1px solid rgba(10,91,255,0.75);
+      background: linear-gradient(135deg, rgba(10,91,255,1), rgba(10,91,255,0.85));
+      box-shadow: 0 18px 60px rgba(10,91,255,0.20);
+    }
+    .btn.primary:hover{
+      border-color: rgba(10,91,255,0.95);
+      box-shadow: 0 20px 70px rgba(10,91,255,0.28);
+    }
+
+    .pill{
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.18);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.78);
+      font-family: var(--mono);
+    }
+
+    /* Layout */
+    .layout{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position: relative;
+    }
+    .inner{ padding: 16px; }
+
+    .sectionTitle{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .sectionTitle h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: .25px;
+    }
+    .sectionTitle span{
+      color: rgba(255,255,255,0.60);
+      font-size: 12.5px;
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 980px){
+      .kpis{ grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px){
+      .kpis{ grid-template-columns: 1fr; }
+    }
+    .kpi{
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.20);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .kpi .k{
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.68);
+      font-family: var(--mono);
+    }
+    .kpi .v{
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 950;
+      letter-spacing: .2px;
+    }
+    .kpi .sub{
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.62);
+    }
+    .kpi .spark{
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+    .kpi .spark > i{
+      display:block;
+      height:100%;
+      width: 50%;
+      background: linear-gradient(90deg, rgba(10,91,255,1), rgba(255,196,0,0.9));
+    }
+
+    /* Map */
+    .mapWrap{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .mapArea{
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.22);
+      overflow:hidden;
+      min-height: 420px;
+    }
+    .mapArea svg{ width:100%; height: 420px; display:block; }
+    .mapOverlay{
+      position:absolute;
+      inset: 0;
+      pointer-events:none;
+      background:
+        radial-gradient(600px 260px at 30% 25%, rgba(10,91,255,0.22), transparent 60%),
+        radial-gradient(600px 260px at 75% 30%, rgba(255,196,0,0.14), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: .9;
+    }
+    .mapLegend{
+      position:absolute;
+      left: 12px;
+      bottom: 12px;
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 10px 10px;
+      backdrop-filter: blur(8px);
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+      font-family: var(--mono);
+    }
+    .dot{
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 0 7px rgba(54,211,153,0.10);
+    }
+    .dot.warn{ background: var(--warn); box-shadow: 0 0 0 7px rgba(251,191,36,0.10); }
+    .dot.bad{ background: var(--bad); box-shadow: 0 0 0 7px rgba(251,113,133,0.10); }
+
+    .focusBadge{
+      position:absolute;
+      right: 12px;
+      top: 12px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 10px 10px;
+      backdrop-filter: blur(8px);
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+    }
+    select{
+      background: rgba(0,0,0,0.35);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 8px 10px;
+      outline:none;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    /* Right column */
+    .table{
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 16px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.20);
+    }
+    .table th, .table td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      text-align:left;
+      font-size: 12.5px;
+      vertical-align: top;
+    }
+    .table th{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+      background: rgba(255,255,255,0.04);
+    }
+    .table tr:last-child td{ border-bottom:0; }
+
+    .statusPill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .statusPill i{
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display:inline-block;
+      background: var(--good);
+      box-shadow: 0 0 0 6px rgba(54,211,153,0.08);
+    }
+    .statusPill.warn i{ background: var(--warn); box-shadow: 0 0 0 6px rgba(251,191,36,0.08); }
+    .statusPill.bad i{ background: var(--bad); box-shadow: 0 0 0 6px rgba(251,113,133,0.08); }
+
+    .benefits{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .benefit{
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.20);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .benefit h3{
+      margin:0 0 6px;
+      font-size: 13px;
+      letter-spacing: .2px;
+    }
+    .benefit p{
+      margin:0;
+      color: rgba(255,255,255,0.72);
+      font-size: 12.8px;
+      line-height: 1.55;
+    }
+
+    /* footer */
+    .footer{
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.56);
+      font-size: 12.5px;
+      display:flex;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer a{
+      border-bottom: 1px dashed rgba(255,255,255,0.28);
+    }
+    .footer a:hover{
+      border-bottom-color: rgba(255,196,0,0.75);
+    }
+
+    /* tiny toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.72);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: white;
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      max-width: min(760px, calc(100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+      transition: 180ms ease;
+      z-index: 9999;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>Fleet Dashboard Demo <span style="opacity:.75;">— London</span></h1>
+          <p>10 vehicles • live-ish telemetry • safety & cost indicators • demo UI</p>
+        </div>
+      </div>
+
+      <div class="nav">
+        <span class="pill" id="clock">LIVE</span>
+        <button class="btn primary" id="btnToggle">Pause</button>
+        <button class="btn" id="btnReset">Reset</button>
+        <button class="btn" id="btnExplain">Benefits</button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="card" style="margin-top:14px;">
+      <div class="inner">
+        <div class="sectionTitle">
+          <h2>Fleet KPIs (aggregated)</h2>
+          <span>Simulated data • updates every ~1s</span>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k">Avg Speed</div>
+            <div class="v" id="kpiSpeed">—</div>
+            <div class="sub">mph • traffic-aware</div>
+            <div class="spark"><i id="barSpeed"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Miles Driven</div>
+            <div class="v" id="kpiMiles">—</div>
+            <div class="sub">today (fleet)</div>
+            <div class="spark"><i id="barMiles"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Violations / sec</div>
+            <div class="v" id="kpiVps">—</div>
+            <div class="sub">events rate</div>
+            <div class="spark"><i id="barVps"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Fuel Used</div>
+            <div class="v" id="kpiFuelUsed">—</div>
+            <div class="sub">litres (fleet)</div>
+            <div class="spark"><i id="barFuelUsed"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Fuel in Tank</div>
+            <div class="v" id="kpiFuelTank">—</div>
+            <div class="sub">avg remaining</div>
+            <div class="spark"><i id="barFuelTank"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <!-- LEFT: Map -->
+      <section class="card">
+        <div class="inner">
+          <div class="sectionTitle">
+            <h2>London Map (stylised)</h2>
+            <span>Vehicle positions & zones • demo view</span>
+          </div>
+
+          <div class="mapWrap">
+            <div class="mapArea">
+              <!-- Focus selector -->
+              <div class="focusBadge">
+                <span class="pill" style="margin:0;">Focus</span>
+                <select id="focusSelect"></select>
+                <span class="pill" style="margin:0;">Zone</span>
+                <span class="pill" id="zoneName" style="margin:0;">—</span>
+              </div>
+
+              <!-- SVG "London-ish" map -->
+              <svg viewBox="0 0 900 420" aria-label="Stylised London map">
+                <!-- Background -->
+                <defs>
+                  <linearGradient id="gCity" x1="0" x2="1">
+                    <stop offset="0" stop-color="rgba(255,255,255,0.06)"/>
+                    <stop offset="1" stop-color="rgba(255,255,255,0.02)"/>
+                  </linearGradient>
+                  <linearGradient id="gThames" x1="0" x2="1">
+                    <stop offset="0" stop-color="rgba(10,91,255,0.95)"/>
+                    <stop offset="1" stop-color="rgba(10,91,255,0.35)"/>
+                  </linearGradient>
+                  <filter id="glow">
+                    <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                    <feMerge>
+                      <feMergeNode in="coloredBlur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- City blocks -->
+                <rect x="0" y="0" width="900" height="420" fill="url(#gCity)"/>
+
+                <!-- Zones (soft outlines) -->
+                <g opacity="0.65">
+                  <path d="M40,80 C180,20 320,30 430,90 C520,140 610,130 700,90 C780,55 845,70 870,120 L870,220 C840,250 790,280 720,295 C630,310 560,300 470,280 C390,260 300,240 210,250 C140,260 80,245 40,220 Z"
+                        fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.10)" stroke-width="2"/>
+                  <path d="M70,250 C130,220 220,210 320,220 C420,230 520,260 610,275 C700,290 790,285 850,250 L850,360 C800,390 720,405 630,395 C520,383 450,360 360,342 C270,324 170,320 80,338 Z"
+                        fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.10)" stroke-width="2"/>
+                </g>
+
+                <!-- Thames -->
+                <path d="M10,220 C110,180 170,205 260,230 C340,252 420,250 500,220 C600,180 690,195 760,220 C830,245 870,240 900,225"
+                      fill="none" stroke="url(#gThames)" stroke-width="16" opacity="0.95" filter="url(#glow)"/>
+                <path d="M10,220 C110,180 170,205 260,230 C340,252 420,250 500,220 C600,180 690,195 760,220 C830,245 870,240 900,225"
+                      fill="none" stroke="rgba(255,196,0,0.22)" stroke-width="2" opacity="0.9"/>
+
+                <!-- Major nodes (fake landmarks) -->
+                <g opacity="0.9">
+                  <circle cx="470" cy="205" r="5" fill="rgba(255,196,0,0.95)"/>
+                  <text x="482" y="210" font-size="12" fill="rgba(255,255,255,0.70)" font-family="ui-monospace">City</text>
+
+                  <circle cx="360" cy="235" r="5" fill="rgba(255,196,0,0.95)"/>
+                  <text x="372" y="240" font-size="12" fill="rgba(255,255,255,0.70)" font-family="ui-monospace">Westminster</text>
+
+                  <circle cx="620" cy="245" r="5" fill="rgba(255,196,0,0.95)"/>
+                  <text x="632" y="250" font-size="12" fill="rgba(255,255,255,0.70)" font-family="ui-monospace">Canary Wharf</text>
+
+                  <circle cx="210" cy="165" r="5" fill="rgba(255,196,0,0.95)"/>
+                  <text x="222" y="170" font-size="12" fill="rgba(255,255,255,0.70)" font-family="ui-monospace">Camden</text>
+                </g>
+
+                <!-- Vehicle markers group -->
+                <g id="vehicleLayer"></g>
+              </svg>
+
+              <div class="mapOverlay" aria-hidden="true"></div>
+
+              <div class="mapLegend">
+                <span class="tag"><span class="dot"></span> OK</span>
+                <span class="tag"><span class="dot warn"></span> Attention</span>
+                <span class="tag"><span class="dot bad"></span> High risk</span>
+                <span class="tag" style="margin-left:6px; opacity:.85;">Tip: focus a vehicle to see details</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Table + Benefits -->
+      <aside class="card">
+        <div class="inner">
+          <div class="sectionTitle">
+            <h2>Fleet (10 vehicles)</h2>
+            <span>Speed, miles, fuel, violations</span>
+          </div>
+
+          <table class="table" aria-label="Fleet table">
+            <thead>
+              <tr>
+                <th>Vehicle</th>
+                <th>Speed</th>
+                <th>Miles</th>
+                <th>Fuel</th>
+                <th>Risk</th>
+              </tr>
+            </thead>
+            <tbody id="fleetRows"></tbody>
+          </table>
+
+          <div class="sectionTitle" style="margin-top:16px;">
+            <h2>Why these indicators matter</h2>
+            <span>Benefits for an SMB fleet</span>
+          </div>
+
+          <div class="benefits" id="benefitsBlock">
+            <div class="benefit">
+              <h3>⛽ Fuel control = direct profit</h3>
+              <p>Monitoring fuel used + tank remaining helps detect waste, inefficiency, and potential leakage. It reduces cost per mile and supports better routing.</p>
+            </div>
+            <div class="benefit">
+              <h3>⚠️ Violations = risk & insurance impact</h3>
+              <p>Tracking events (speeding, harsh braking, idling) reduces accidents and claims, improves driver behaviour, and can lower insurance premiums over time.</p>
+            </div>
+            <div class="benefit">
+              <h3>🛣️ Miles + speed = productivity & ETA accuracy</h3>
+              <p>Knowing where time is lost (traffic zones, delays, slow routes) improves ETA reliability and customer satisfaction without adding more vehicles.</p>
+            </div>
+            <div class="benefit">
+              <h3>📍 Live visibility = faster response</h3>
+              <p>When something goes wrong, live location + status shortens reaction time (breakdowns, incidents, missed deliveries) and improves operational control.</p>
+            </div>
+          </div>
+
+          <div class="footer">
+            <div>Demo UI • No real GPS data • Designed to show capability</div>
+            <div><a href="https://mvpcluster.online" target="_blank" rel="noreferrer">Back to MVPCluster</a></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /***********************
+     * Small helpers
+     ***********************/
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const fmt = (n, d=0) => Number(n).toFixed(d);
+    const comma = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+    function toast(msg){
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.style.opacity = "0", 2100);
+    }
+
+    /***********************
+     * Model (10 vehicles)
+     ***********************/
+    const VEHICLE_COUNT = 10;
+
+    // Simple "London-ish" bounding box in SVG coords
+    const bounds = { xMin: 60, xMax: 840, yMin: 70, yMax: 360 };
+
+    // Some pseudo zones based on x,y
+    function zoneOf(x, y){
+      if (x < 280 && y < 200) return "North West";
+      if (x < 280 && y >= 200) return "South West";
+      if (x >= 280 && x < 560 && y < 210) return "Central";
+      if (x >= 280 && x < 560 && y >= 210) return "South Central";
+      if (x >= 560 && y < 240) return "East / Docklands";
+      return "South East";
+    }
+
+    // Vehicle object
+    function makeVehicle(i){
+      return {
+        id: `VAN-${String(i+1).padStart(2,"0")}`,
+        x: rnd(bounds.xMin, bounds.xMax),
+        y: rnd(bounds.yMin, bounds.yMax),
+        vx: rnd(-1.3, 1.3),
+        vy: rnd(-1.0, 1.0),
+
+        speed: rnd(12, 38),      // mph
+        miles: rnd(3, 24),       // miles today
+        vps: rnd(0.00, 0.03),    // violations per second
+        fuelUsed: rnd(2, 14),    // litres today
+        fuelTankPct: rnd(35, 92) // % remaining
+      };
+    }
+
+    let vehicles = Array.from({length: VEHICLE_COUNT}, (_,i)=>makeVehicle(i));
+    let focusId = vehicles[0].id;
+
+    /***********************
+     * Render map markers
+     ***********************/
+    function riskLevel(v){
+      // Simple heuristic:
+      // - higher speed + higher violations + lower fuel = higher risk
+      const r = (v.speed/60) + (v.vps*20) + ((100 - v.fuelTankPct)/120);
+      if (r > 1.15) return "bad";
+      if (r > 0.85) return "warn";
+      return "ok";
+    }
+
+    function riskColor(level){
+      if (level === "bad") return "rgba(251,113,133,1)";
+      if (level === "warn") return "rgba(251,191,36,1)";
+      return "rgba(54,211,153,1)";
+    }
+
+    function renderVehicleLayer(){
+      const layer = $("vehicleLayer");
+      layer.innerHTML = "";
+
+      for (const v of vehicles){
+        const level = riskLevel(v);
+        const col = riskColor(level);
+        const isFocus = (v.id === focusId);
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+
+        // Glow ring
+        const ring = document.createElementNS("http://www.w3.org/2000/svg","circle");
+        ring.setAttribute("cx", v.x);
+        ring.setAttribute("cy", v.y);
+        ring.setAttribute("r", isFocus ? "14" : "11");
+        ring.setAttribute("fill", col);
+        ring.setAttribute("opacity", isFocus ? "0.18" : "0.12");
+        g.appendChild(ring);
+
+        // Marker
+        const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+        c.setAttribute("cx", v.x);
+        c.setAttribute("cy", v.y);
+        c.setAttribute("r", isFocus ? "6" : "5");
+        c.setAttribute("fill", col);
+        c.setAttribute("stroke", "rgba(255,255,255,0.25)");
+        c.setAttribute("stroke-width", "1");
+        g.appendChild(c);
+
+        // Label
+        const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+        t.setAttribute("x", v.x + 10);
+        t.setAttribute("y", v.y + 4);
+        t.setAttribute("font-size", "12");
+        t.setAttribute("font-family", "ui-monospace");
+        t.setAttribute("fill", "rgba(255,255,255,0.72)");
+        t.textContent = v.id;
+        g.appendChild(t);
+
+        // Click behavior (simulate)
+        g.style.cursor = "pointer";
+        g.addEventListener("click", () => {
+          focusId = v.id;
+          $("focusSelect").value = v.id;
+          toast(`Focused ${v.id} • Zone: ${zoneOf(v.x, v.y)}`);
+          renderAll();
+        });
+
+        layer.appendChild(g);
+      }
+    }
+
+    /***********************
+     * Render fleet table + KPIs
+     ***********************/
+    function renderFleetTable(){
+      const tbody = $("fleetRows");
+      tbody.innerHTML = "";
+
+      for (const v of vehicles){
+        const lvl = riskLevel(v);
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<b style="letter-spacing:.2px;">${v.id}</b><div style="margin-top:4px;color:rgba(255,255,255,0.58);font-size:11.5px;font-family:var(--mono);">${zoneOf(v.x, v.y)}</div>`;
+        tr.appendChild(tdName);
+
+        const tdSpeed = document.createElement("td");
+        tdSpeed.textContent = `${fmt(v.speed,0)} mph`;
+        tr.appendChild(tdSpeed);
+
+        const tdMiles = document.createElement("td");
+        tdMiles.textContent = `${fmt(v.miles,1)}`;
+        tr.appendChild(tdMiles);
+
+        const tdFuel = document.createElement("td");
+        tdFuel.textContent = `${fmt(v.fuelTankPct,0)}%`;
+        tr.appendChild(tdFuel);
+
+        const tdRisk = document.createElement("td");
+        tdRisk.innerHTML = `<span class="statusPill ${lvl}"><i></i>${lvl.toUpperCase()}</span>`;
+        tr.appendChild(tdRisk);
+
+        // highlight focused row
+        if (v.id === focusId){
+          tr.style.background = "rgba(10,91,255,0.10)";
+        }
+
+        tr.style.cursor = "pointer";
+        tr.addEventListener("click", () => {
+          focusId = v.id;
+          $("focusSelect").value = v.id;
+          renderAll();
+        });
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderKPIs(){
+      const avgSpeed = vehicles.reduce((s,v)=>s+v.speed,0) / vehicles.length;
+      const miles = vehicles.reduce((s,v)=>s+v.miles,0);
+      const vps = vehicles.reduce((s,v)=>s+v.vps,0);
+      const fuelUsed = vehicles.reduce((s,v)=>s+v.fuelUsed,0);
+      const tank = vehicles.reduce((s,v)=>s+v.fuelTankPct,0) / vehicles.length;
+
+      $("kpiSpeed").textContent = `${fmt(avgSpeed,0)} mph`;
+      $("kpiMiles").textContent = `${comma(fmt(miles,1))}`;
+      $("kpiVps").textContent = `${fmt(vps,3)}`;
+      $("kpiFuelUsed").textContent = `${fmt(fuelUsed,0)} L`;
+      $("kpiFuelTank").textContent = `${fmt(tank,0)}%`;
+
+      // Bars (0-100-ish scaling)
+      $("barSpeed").style.width = `${clamp((avgSpeed/60)*100, 6, 100)}%`;
+      $("barMiles").style.width = `${clamp((miles/250)*100, 6, 100)}%`;
+      $("barVps").style.width = `${clamp((vps/0.25)*100, 6, 100)}%`;
+      $("barFuelUsed").style.width = `${clamp((fuelUsed/220)*100, 6, 100)}%`;
+      $("barFuelTank").style.width = `${clamp(tank, 6, 100)}%`;
+    }
+
+    function renderFocus(){
+      const v = vehicles.find(x => x.id === focusId) || vehicles[0];
+      $("zoneName").textContent = zoneOf(v.x, v.y);
+    }
+
+    function renderClock(){
+      const now = new Date();
+      const s = now.toLocaleString(undefined, {
+        weekday: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+      $("clock").textContent = `LIVE • ${s}`;
+    }
+
+    function renderAll(){
+      renderVehicleLayer();
+      renderFleetTable();
+      renderKPIs();
+      renderFocus();
+      renderClock();
+    }
+
+    /***********************
+     * Simulation tick
+     ***********************/
+    let running = true;
+
+    function step(){
+      if (!running) return;
+
+      for (const v of vehicles){
+        // Move
+        v.x += v.vx;
+        v.y += v.vy;
+
+        // Bounce
+        if (v.x < bounds.xMin || v.x > bounds.xMax) v.vx *= -1;
+        if (v.y < bounds.yMin || v.y > bounds.yMax) v.vy *= -1;
+
+        v.x = clamp(v.x, bounds.xMin, bounds.xMax);
+        v.y = clamp(v.y, bounds.yMin, bounds.yMax);
+
+        // Telemetry drift
+        v.speed = clamp(v.speed + rnd(-2.2, 2.2), 0, 70);
+
+        // Miles: based on speed
+        v.miles += (v.speed / 3600) * 1.0; // mph per sec approx
+        // Fuel: depends on speed + idling
+        const idle = v.speed < 3 ? 1 : 0;
+        v.fuelUsed += (0.003 + (v.speed/70)*0.008 + idle*0.006);
+
+        // Tank decreases
+        v.fuelTankPct = clamp(v.fuelTankPct - (0.008 + (v.speed/70)*0.02 + idle*0.02), 0, 100);
+
+        // Violations: stochastic + more likely when speed high
+        const base = 0.002 + (v.speed > 45 ? 0.01 : 0) + (v.speed > 55 ? 0.015 : 0);
+        v.vps = clamp(v.vps + rnd(-0.003, 0.003) + base*0.02, 0, 0.25);
+      }
+
+      renderAll();
+    }
+
+    /***********************
+     * Controls
+     ***********************/
+    $("btnToggle").addEventListener("click", () => {
+      running = !running;
+      $("btnToggle").textContent = running ? "Pause" : "Resume";
+      toast(running ? "Live telemetry resumed ✅" : "Paused ⏸️");
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      vehicles = Array.from({length: VEHICLE_COUNT}, (_,i)=>makeVehicle(i));
+      focusId = vehicles[0].id;
+      $("focusSelect").value = focusId;
+      toast("Reset complete ✅");
+      renderAll();
+    });
+
+    $("btnExplain").addEventListener("click", () => {
+      document.querySelector("#benefitsBlock").scrollIntoView({behavior:"smooth", block:"start"});
+      toast("Benefits section ↓");
+    });
+
+    /***********************
+     * Focus selector init
+     ***********************/
+    function initFocusSelect(){
+      const sel = $("focusSelect");
+      sel.innerHTML = "";
+      for (const v of vehicles){
+        const opt = document.createElement("option");
+        opt.value = v.id;
+        opt.textContent = v.id;
+        sel.appendChild(opt);
+      }
+      sel.value = focusId;
+      sel.addEventListener("change", () => {
+        focusId = sel.value;
+        renderAll();
+        toast(`Focused ${focusId}`);
+      });
+    }
+
+    /***********************
+     * Init
+     ***********************/
+    initFocusSelect();
+    renderAll();
+    setInterval(step, 950);
+    setInterval(renderClock, 1000);
+  </script>
+</body>
+</html>
+
