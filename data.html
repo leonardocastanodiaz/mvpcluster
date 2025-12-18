@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="description" content="DashBoard DataCenter — high-tech datacenter + network observability demo (simulated)."/>
+  <title>DashBoard DataCenter</title>
+
+  <style>
+    :root{
+      --bg: #050708;
+      --panel: rgba(10, 14, 12, 0.72);
+      --panel2: rgba(0,0,0,0.45);
+      --line: rgba(115,255,195,0.18);
+
+      --matrix: #43ff8e;
+      --matrix-dim: rgba(67,255,142,0.18);
+      --cyan: #19f3ff;
+      --purple: #b06cff;
+      --amber: #ffcc33;
+      --red: #ff4b6e;
+      --white: #eaf7f0;
+      --muted: rgba(234,247,240,0.72);
+
+      --shadow: 0 18px 60px rgba(0,0,0,0.60);
+      --shadow2: 0 12px 42px rgba(0,0,0,0.45);
+      --radius: 18px;
+      --maxw: 1240px;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--white);
+      background:
+        radial-gradient(1200px 620px at 18% 20%, rgba(67,255,142,0.12), transparent 58%),
+        radial-gradient(900px 520px at 82% 24%, rgba(176,108,255,0.16), transparent 60%),
+        radial-gradient(1100px 650px at 60% 88%, rgba(25,243,255,0.08), transparent 60%),
+        var(--bg);
+      overflow-x:hidden;
+    }
+
+    a{ color:inherit; text-decoration:none; }
+
+    .grid-overlay{
+      position: fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:0.18;
+      background-image:
+        linear-gradient(to right, rgba(67,255,142,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(67,255,142,0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mix-blend-mode: screen;
+    }
+
+    .wrap{
+      width: min(var(--maxw), calc(100% - 40px));
+      margin: 0 auto;
+      padding: 18px 0 70px;
+    }
+
+    /* Topbar */
+    .topbar{
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.30);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 290px;
+    }
+    .mark{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255,255,255,0.25), transparent 42%),
+        linear-gradient(135deg, rgba(67,255,142,1), rgba(25,243,255,0.75) 45%, rgba(176,108,255,0.85));
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 18px 60px rgba(67,255,142,0.18);
+    }
+    .brand h1{
+      margin:0;
+      font-size: 14px;
+      font-weight: 950;
+      letter-spacing: .3px;
+      line-height: 1.15;
+    }
+    .brand p{
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: rgba(234,247,240,0.68);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(234,247,240,0.85);
+      border: 1px solid rgba(67,255,142,0.22);
+      background: rgba(0,0,0,0.25);
+      border-radius: 999px;
+      padding: 8px 12px;
+      white-space: nowrap;
+    }
+    .pill.purple{ border-color: rgba(176,108,255,0.30); }
+    .pill.cyan{ border-color: rgba(25,243,255,0.28); }
+    .pill.amber{ border-color: rgba(255,204,51,0.26); }
+
+    .btn{
+      border: 1px solid rgba(67,255,142,0.22);
+      background: rgba(0,0,0,0.32);
+      color: var(--white);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 850;
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+      transition: 160ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(67,255,142,0.50);
+      box-shadow: 0 14px 40px rgba(67,255,142,0.10);
+    }
+    .btn.primary{
+      border-color: rgba(67,255,142,0.55);
+      background: linear-gradient(135deg, rgba(67,255,142,0.22), rgba(176,108,255,0.16));
+      box-shadow: 0 18px 46px rgba(67,255,142,0.08);
+    }
+
+    select{
+      background: rgba(0,0,0,0.35);
+      color: var(--white);
+      border: 1px solid rgba(67,255,142,0.20);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline:none;
+      font-weight: 850;
+      font-size: 13px;
+      min-width: 260px;
+    }
+
+    /* Layout */
+    .layout{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+      select{ min-width: 100%; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(10,14,12,0.72), rgba(0,0,0,0.46));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position: relative;
+    }
+    .inner{ padding: 16px; }
+
+    .sectionTitle{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .sectionTitle h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: .25px;
+    }
+    .sectionTitle span{
+      color: rgba(234,247,240,0.60);
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+
+    /* KPIs */
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 1100px){ .kpis{ grid-template-columns: repeat(3, 1fr);} }
+    @media (max-width: 640px){ .kpis{ grid-template-columns: 1fr;} }
+
+    .kpi{
+      border: 1px solid rgba(67,255,142,0.16);
+      background: rgba(0,0,0,0.28);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .kpi .k{
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: rgba(234,247,240,0.70);
+    }
+    .kpi .v{
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 950;
+      letter-spacing: .2px;
+    }
+    .kpi .sub{
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(234,247,240,0.60);
+    }
+    .bar{
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(234,247,240,0.06);
+      border: 1px solid rgba(234,247,240,0.10);
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width: 40%;
+      background: linear-gradient(90deg, rgba(67,255,142,1), rgba(25,243,255,0.75), rgba(176,108,255,0.65));
+    }
+
+    /* Topology map */
+    .topology{
+      border-radius: 18px;
+      border: 1px solid rgba(67,255,142,0.14);
+      background: rgba(0,0,0,0.26);
+      overflow:hidden;
+      min-height: 420px;
+      position: relative;
+    }
+    .topology svg{ width:100%; height: 420px; display:block; }
+    .topology .overlay{
+      position:absolute; inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(800px 420px at 20% 18%, rgba(67,255,142,0.16), transparent 60%),
+        radial-gradient(700px 360px at 85% 20%, rgba(176,108,255,0.16), transparent 60%),
+        radial-gradient(900px 520px at 55% 90%, rgba(25,243,255,0.08), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: .9;
+    }
+    .legend{
+      position:absolute;
+      left: 12px;
+      bottom: 12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(67,255,142,0.14);
+      border-radius: 14px;
+      padding: 10px 10px;
+      backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(234,247,240,0.75);
+    }
+    .dot{
+      width: 10px; height: 10px; border-radius: 50%;
+      display:inline-block;
+      margin-right: 8px;
+      background: var(--matrix);
+      box-shadow: 0 0 0 7px rgba(67,255,142,0.10);
+      vertical-align: middle;
+    }
+    .dot.warn{ background: var(--amber); box-shadow: 0 0 0 7px rgba(255,204,51,0.10); }
+    .dot.bad{ background: var(--red); box-shadow: 0 0 0 7px rgba(255,75,110,0.10); }
+
+    /* Protocol panel */
+    .proto-grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .protoRow{
+      border: 1px solid rgba(67,255,142,0.14);
+      background: rgba(0,0,0,0.26);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .protoRowTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(234,247,240,0.74);
+    }
+    .protoRowTop b{ color: rgba(234,247,240,0.92); }
+    .protoBar{
+      margin-top: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(234,247,240,0.06);
+      border: 1px solid rgba(234,247,240,0.10);
+      overflow:hidden;
+    }
+    .protoBar > i{
+      display:block;
+      height:100%;
+      width: 40%;
+      background: linear-gradient(90deg, rgba(67,255,142,1), rgba(25,243,255,0.70), rgba(255,204,51,0.50));
+    }
+
+    /* Alerts */
+    table{
+      width:100%;
+      border-collapse: collapse;
+      border-radius: 16px;
+      overflow:hidden;
+      border: 1px solid rgba(67,255,142,0.14);
+      background: rgba(0,0,0,0.26);
+    }
+    th, td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(234,247,240,0.08);
+      text-align:left;
+      font-size: 12.5px;
+      vertical-align: top;
+    }
+    th{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(234,247,240,0.72);
+      background: rgba(234,247,240,0.03);
+    }
+    tr:last-child td{ border-bottom:0; }
+
+    .sev{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(234,247,240,0.12);
+      background: rgba(234,247,240,0.04);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .sev i{
+      width: 8px; height: 8px; border-radius: 50%;
+      display:inline-block;
+      background: var(--matrix);
+      box-shadow: 0 0 0 6px rgba(67,255,142,0.08);
+    }
+    .sev.warn i{ background: var(--amber); box-shadow: 0 0 0 6px rgba(255,204,51,0.08); }
+    .sev.bad i{ background: var(--red); box-shadow: 0 0 0 6px rgba(255,75,110,0.08); }
+
+    .footer{
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(67,255,142,0.10);
+      color: rgba(234,247,240,0.58);
+      font-size: 12.5px;
+      display:flex;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap:wrap;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.72);
+      border: 1px solid rgba(67,255,142,0.18);
+      color: white;
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      max-width: min(820px, calc(100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+      transition: 180ms ease;
+      z-index: 9999;
+    }
+
+    /* Small “focus card” */
+    .focusCard{
+      border: 1px solid rgba(67,255,142,0.14);
+      background: rgba(0,0,0,0.26);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .focusCard .row{
+      display:grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px 10px;
+      font-size: 12.8px;
+      color: rgba(234,247,240,0.70);
+    }
+    .focusCard .row .k{ font-family: var(--mono); color: rgba(234,247,240,0.62); }
+    .focusCard .row .v{ color: rgba(234,247,240,0.92); }
+  </style>
+</head>
+
+<body>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>DashBoard DataCenter</h1>
+          <p>Network + datacenter observability • simulated telemetry • “sell-the-vision” dashboard</p>
+        </div>
+      </div>
+
+      <div class="nav">
+        <span class="pill" id="pillLive">LIVE</span>
+        <span class="pill cyan" id="pillScope">Scope: Overview</span>
+        <select id="focusSelect" aria-label="Choose focus"></select>
+        <button class="btn primary" id="btnPause">Pause</button>
+        <button class="btn" id="btnReset">Reset</button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="card" style="margin-top:14px;">
+      <div class="inner">
+        <div class="sectionTitle">
+          <h2>Key Indicators</h2>
+          <span id="subtitle">Aggregated view • updates every ~1s</span>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k">Bandwidth Used</div>
+            <div class="v" id="kpiBw">—</div>
+            <div class="sub">WAN + DC uplinks</div>
+            <div class="bar"><i id="barBw"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Errors / sec</div>
+            <div class="v" id="kpiErr">—</div>
+            <div class="sub">CRC, drops, retries</div>
+            <div class="bar"><i id="barErr"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Intrusion Attempts</div>
+            <div class="v" id="kpiIds">—</div>
+            <div class="sub">IPS/WAF events</div>
+            <div class="bar"><i id="barIds"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Latency</div>
+            <div class="v" id="kpiLat">—</div>
+            <div class="sub">edge → apps</div>
+            <div class="bar"><i id="barLat"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Packet Loss</div>
+            <div class="v" id="kpiLoss">—</div>
+            <div class="sub">WAN & Wi-Fi</div>
+            <div class="bar"><i id="barLoss"></i></div>
+          </div>
+          <div class="kpi">
+            <div class="k">Service Health</div>
+            <div class="v" id="kpiHealth">—</div>
+            <div class="sub">5 app servers</div>
+            <div class="bar"><i id="barHealth"></i></div>
+          </div>
+        </div>
+
+        <div class="focusCard" aria-label="Focus details">
+          <div class="sectionTitle" style="margin-bottom:10px;">
+            <h2>Focus Details</h2>
+            <span class="pill purple" id="focusTag" style="margin:0;">—</span>
+          </div>
+          <div class="row" id="focusKv"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <!-- LEFT: Topology -->
+      <section class="card">
+        <div class="inner">
+          <div class="sectionTitle">
+            <h2>Topology (Data Center + Offices)</h2>
+            <span>Click a node to focus</span>
+          </div>
+
+          <div class="topology">
+            <svg viewBox="0 0 920 420" aria-label="Network topology map">
+              <defs>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="2.4" result="b"/>
+                  <feMerge>
+                    <feMergeNode in="b"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- backbone lines -->
+              <g opacity="0.85" stroke="rgba(67,255,142,0.28)" stroke-width="2">
+                <path d="M140,95 C220,65 310,65 390,95" fill="none"/>
+                <path d="M390,95 C460,135 520,155 600,165" fill="none"/>
+                <path d="M600,165 C670,175 740,170 800,150" fill="none"/>
+                <path d="M390,95 C420,170 440,240 470,300" fill="none"/>
+                <path d="M470,300 C390,330 310,340 220,335" fill="none"/>
+                <path d="M470,300 C560,320 650,320 740,300" fill="none"/>
+              </g>
+
+              <!-- Datacenter boundary -->
+              <rect x="80" y="40" width="360" height="160" rx="18" ry="18"
+                    fill="rgba(0,0,0,0.20)" stroke="rgba(67,255,142,0.22)" stroke-width="2"/>
+              <text x="100" y="70" font-size="13" fill="rgba(234,247,240,0.70)" font-family="ui-monospace">DATA CENTER</text>
+
+              <!-- Offices boundary -->
+              <rect x="520" y="95" width="340" height="120" rx="18" ry="18"
+                    fill="rgba(0,0,0,0.18)" stroke="rgba(176,108,255,0.22)" stroke-width="2"/>
+              <text x="540" y="125" font-size="13" fill="rgba(234,247,240,0.70)" font-family="ui-monospace">OFFICES / WAN</text>
+
+              <!-- WiFi boundary -->
+              <rect x="140" y="250" width="640" height="130" rx="18" ry="18"
+                    fill="rgba(0,0,0,0.18)" stroke="rgba(25,243,255,0.20)" stroke-width="2"/>
+              <text x="160" y="280" font-size="13" fill="rgba(234,247,240,0.70)" font-family="ui-monospace">USERS / WIFI / ACCESS</text>
+
+              <!-- Node layer -->
+              <g id="nodeLayer"></g>
+            </svg>
+
+            <div class="overlay" aria-hidden="true"></div>
+
+            <div class="legend">
+              <span><span class="dot"></span> OK</span>
+              <span><span class="dot warn"></span> Warning</span>
+              <span><span class="dot bad"></span> Critical</span>
+              <span style="opacity:.85;margin-left:8px;">Simulated • designed for quick sales demos</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Protocol + Alerts -->
+      <aside class="card">
+        <div class="inner">
+          <div class="sectionTitle">
+            <h2>Traffic by Protocol / Port</h2>
+            <span>Share of throughput</span>
+          </div>
+
+          <div class="proto-grid" id="protoGrid"></div>
+
+          <div class="sectionTitle" style="margin-top:16px;">
+            <h2>Alerts</h2>
+            <span>Top events (simulated)</span>
+          </div>
+
+          <table aria-label="Alerts table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Source</th>
+                <th>Event</th>
+                <th>Severity</th>
+              </tr>
+            </thead>
+            <tbody id="alertRows"></tbody>
+          </table>
+
+          <div class="footer">
+            <div>Tip: “focus” to tell a story (switch → office → server)</div>
+            <div style="font-family:var(--mono);">Black ✕ Matrix Green ✕ High-Tech</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /***************************************
+     * Helpers
+     ***************************************/
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const fmt = (n, d=0) => Number(n).toFixed(d);
+    const comma = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+    function toast(msg){
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.style.opacity = "0", 2100);
+    }
+
+    /***************************************
+     * Inventory (simulated environment)
+     ***************************************/
+    const env = {
+      dc: {
+        switches: [
+          { id:"SW-DC-01", vendor:"Cisco", model:"Catalyst 9500", vlans: 28 },
+          { id:"SW-DC-02", vendor:"Cisco", model:"Catalyst 9300", vlans: 22 }
+        ],
+        routers: [
+          { id:"RTR-EDGE-01", vendor:"Cisco", model:"ASR 1001-X", wans: 3 },
+          { id:"RTR-EDGE-02", vendor:"Cisco", model:"ISR 4431", wans: 2 }
+        ],
+        servers: [
+          { id:"APP-SRV-01", role:"Web/API", os:"Linux", service:"Customer Portal" },
+          { id:"APP-SRV-02", role:"Web/API", os:"Linux", service:"Ops Dashboard" },
+          { id:"APP-SRV-03", role:"Worker", os:"Linux", service:"Async Jobs" },
+          { id:"APP-SRV-04", role:"DB Proxy", os:"Linux", service:"Data Layer" },
+          { id:"APP-SRV-05", role:"Auth", os:"Linux", service:"SSO / Identity" }
+        ]
+      },
+      offices: [
+        { id:"OFFICE-CITY", name:"City (HQ)", usersPC: 420, usersWiFi: 220, wan:"MPLS + Internet" },
+        { id:"OFFICE-CANARY", name:"Canary Wharf", usersPC: 310, usersWiFi: 180, wan:"Internet + SD-WAN" },
+        { id:"OFFICE-WEST", name:"West London", usersPC: 270, usersWiFi: 100, wan:"Internet" }
+      ],
+      totals: { usersPC: 1000, usersWiFi: 500, vlans: 36 }
+    };
+
+    const focusOptions = [
+      { type:"overview", id:"OVERVIEW", label:"Overview (Whole Environment)" },
+
+      ...env.dc.switches.map(s => ({ type:"switch", id:s.id, label:`Switch: ${s.id} (${s.model})` })),
+      ...env.dc.routers.map(r => ({ type:"router", id:r.id, label:`Router: ${r.id} (${r.model})` })),
+
+      ...env.offices.map(o => ({ type:"office", id:o.id, label:`Office: ${o.name}` })),
+
+      ...env.dc.servers.map(s => ({ type:"server", id:s.id, label:`Server: ${s.id} (${s.service})` })),
+
+      { type:"wifi", id:"WIFI", label:"Wi-Fi (All Offices)" }
+    ];
+
+    let focus = { type:"overview", id:"OVERVIEW" };
+    let running = true;
+
+    /***************************************
+     * Telemetry model
+     ***************************************/
+    const state = {
+      // Global baselines
+      bwGbps: 3.2,       // total bandwidth used (Gbps)
+      errPerSec: 0.7,    // errors/sec
+      idsPerMin: 18,     // intrusion attempts per minute
+      latencyMs: 24,     // end-to-end latency
+      lossPct: 0.3,      // packet loss %
+      healthPct: 99.4,   // apps healthy %
+
+      protocols: [
+        { port:"443", name:"HTTPS", share: 0.58 },
+        { port:"8080", name:"App API", share: 0.12 },
+        { port:"80", name:"HTTP", share: 0.05 },
+        { port:"53", name:"DNS", share: 0.08 },
+        { port:"22", name:"SSH", share: 0.03 },
+        { port:"123", name:"NTP", share: 0.02 },
+        { port:"3389", name:"RDP", share: 0.01 },
+        { port:"Other", name:"Other", share: 0.11 }
+      ],
+
+      alerts: []
+    };
+
+    function severityFromRisk(r){
+      if (r > 0.78) return "bad";
+      if (r > 0.48) return "warn";
+      return "ok";
+    }
+
+    function riskOfScope(scope){
+      // Create a scope-dependent risk bias (so focusing changes numbers meaningfully)
+      let bias = 0.0;
+      if (scope.type === "router") bias += 0.12;
+      if (scope.type === "switch") bias += 0.08;
+      if (scope.type === "wifi") bias += 0.10;
+      if (scope.type === "office") bias += 0.06;
+      if (scope.type === "server") bias += 0.04;
+
+      // Add slight randomness per focus id
+      const hash = (scope.id.split("").reduce((s,c)=>s+c.charCodeAt(0),0) % 100) / 1000;
+      return bias + hash;
+    }
+
+    function protocolNormalize(){
+      const sum = state.protocols.reduce((s,p)=>s+p.share,0);
+      for (const p of state.protocols) p.share = p.share / sum;
+    }
+
+    function driftProtocols(){
+      // Shift traffic slightly, keep realistic: 443 dominates
+      for (const p of state.protocols){
+        const d = rnd(-0.008, 0.008);
+        p.share = clamp(p.share + d, 0.005, 0.80);
+      }
+      // Encourage 443 stability
+      const p443 = state.protocols.find(p=>p.port==="443");
+      if (p443) p443.share = clamp(p443.share + rnd(-0.006, 0.010), 0.40, 0.75);
+
+      protocolNormalize();
+    }
+
+    function makeAlert(){
+      const now = new Date();
+      const ts = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+      const candidates = [
+        { src:"RTR-EDGE-01", msg:"IPS blocked suspicious inbound scan (TCP/443)", base: 0.62 },
+        { src:"SW-DC-01", msg:"CRC errors increasing on uplink port-channel", base: 0.55 },
+        { src:"OFFICE-CITY", msg:"Wi-Fi retries high — possible interference", base: 0.48 },
+        { src:"APP-SRV-02", msg:"Elevated 5xx rate on API endpoint (/v1/telemetry)", base: 0.58 },
+        { src:"RTR-EDGE-02", msg:"WAN jitter spike detected on SD-WAN path", base: 0.52 },
+        { src:"APP-SRV-05", msg:"Auth latency increased (SSO upstream slow)", base: 0.46 },
+        { src:"DNS (53)", msg:"NXDOMAIN rate anomaly — potential misconfig or scan", base: 0.44 }
+      ];
+      const pick = candidates[Math.floor(rnd(0, candidates.length))];
+      const risk = clamp(pick.base + rnd(-0.12, 0.18) + riskOfScope(focus), 0, 1);
+      const sev = severityFromRisk(risk);
+
+      return { ts, src: pick.src, msg: pick.msg, sev };
+    }
+
+    function tick(){
+      if (!running) return;
+
+      const scopeRisk = riskOfScope(focus);
+
+      // Bandwidth used (Gbps)
+      state.bwGbps = clamp(state.bwGbps + rnd(-0.25, 0.30) + scopeRisk*0.15, 0.4, 9.5);
+
+      // Errors/sec
+      state.errPerSec = clamp(state.errPerSec + rnd(-0.18, 0.22) + scopeRisk*0.12, 0.00, 6.5);
+
+      // IDS attempts/min (convert to display "attempts/min", but we also show in KPI as count)
+      state.idsPerMin = clamp(state.idsPerMin + rnd(-6, 8) + scopeRisk*10, 0, 160);
+
+      // Latency (ms)
+      state.latencyMs = clamp(state.latencyMs + rnd(-4, 5) + scopeRisk*6, 6, 220);
+
+      // Loss (%)
+      state.lossPct = clamp(state.lossPct + rnd(-0.08, 0.10) + scopeRisk*0.08, 0.0, 8.0);
+
+      // Health (%)
+      state.healthPct = clamp(state.healthPct + rnd(-0.25, 0.20) - scopeRisk*0.12, 92.0, 100.0);
+
+      driftProtocols();
+
+      // Random alerts
+      if (Math.random() < 0.45){
+        state.alerts.unshift(makeAlert());
+        state.alerts = state.alerts.slice(0, 7);
+      }
+
+      renderAll();
+    }
+
+    /***************************************
+     * Render: Focus selector
+     ***************************************/
+    function initFocusSelect(){
+      const sel = $("focusSelect");
+      sel.innerHTML = "";
+      for (const o of focusOptions){
+        const opt = document.createElement("option");
+        opt.value = `${o.type}::${o.id}`;
+        opt.textContent = o.label;
+        sel.appendChild(opt);
+      }
+      sel.value = `${focus.type}::${focus.id}`;
+
+      sel.addEventListener("change", () => {
+        const [type, id] = sel.value.split("::");
+        focus = { type, id };
+        $("pillScope").textContent = `Scope: ${prettyScope(focus)}`;
+        $("subtitle").textContent = subtitleForScope(focus);
+        toast(`Focused: ${prettyScope(focus)}`);
+        renderAll();
+      });
+    }
+
+    function prettyScope(s){
+      if (s.type === "overview") return "Overview";
+      if (s.type === "wifi") return "Wi-Fi (All Offices)";
+      if (s.type === "switch") return s.id;
+      if (s.type === "router") return s.id;
+      if (s.type === "server") return s.id;
+      if (s.type === "office"){
+        const o = env.offices.find(x=>x.id===s.id);
+        return o ? o.name : s.id;
+      }
+      return s.id;
+    }
+
+    function subtitleForScope(s){
+      if (s.type === "overview") return "Aggregated view • updates every ~1s";
+      if (s.type === "switch") return "Switch view • VLANs, uplinks & error trends";
+      if (s.type === "router") return "Edge view • WAN, security & latency sensitivity";
+      if (s.type === "office") return "Office view • user experience & local access health";
+      if (s.type === "server") return "App view • service latency, 5xx rates & dependency health";
+      if (s.type === "wifi") return "Wi-Fi view • congestion, retries & user experience";
+      return "Focused view";
+    }
+
+    /***************************************
+     * Render: KPIs + bars
+     ***************************************/
+    function setBar(id, pct){
+      $(id).style.width = `${clamp(pct, 4, 100)}%`;
+    }
+
+    function renderKPIs(){
+      $("kpiBw").textContent = `${fmt(state.bwGbps, 2)} Gbps`;
+      $("kpiErr").textContent = `${fmt(state.errPerSec, 2)}`;
+      $("kpiIds").textContent = `${Math.round(state.idsPerMin)} / min`;
+      $("kpiLat").textContent = `${Math.round(state.latencyMs)} ms`;
+      $("kpiLoss").textContent = `${fmt(state.lossPct, 2)}%`;
+      $("kpiHealth").textContent = `${fmt(state.healthPct, 1)}%`;
+
+      // Bars: scale to "nice" maxima
+      setBar("barBw", (state.bwGbps / 10.0) * 100);
+      setBar("barErr", (state.errPerSec / 6.5) * 100);
+      setBar("barIds", (state.idsPerMin / 160) * 100);
+      setBar("barLat", (state.latencyMs / 220) * 100);
+      setBar("barLoss", (state.lossPct / 8.0) * 100);
+      setBar("barHealth", (state.healthPct / 100) * 100);
+
+      // LIVE pill clock
+      const now = new Date();
+      const stamp = now.toLocaleString(undefined, { weekday:"short", hour:"2-digit", minute:"2-digit", second:"2-digit" });
+      $("pillLive").textContent = `LIVE • ${stamp}`;
+    }
+
+    /***************************************
+     * Render: Focus details
+     ***************************************/
+    function renderFocusDetails(){
+      const kv = $("focusKv");
+      kv.innerHTML = "";
+
+      const rows = [];
+
+      if (focus.type === "overview"){
+        rows.push(["Environment", "Cisco switches/routers, 5 app servers, multiple offices"]);
+        rows.push(["Users", `${comma(env.totals.usersPC)} PCs • ${comma(env.totals.usersWiFi)} Wi-Fi`]);
+        rows.push(["VLANs", `${env.totals.vlans} active VLANs`]);
+        rows.push(["Story", "Observe, detect, respond — reduce downtime & risk"]);
+        $("focusTag").textContent = "OVERVIEW";
+      }
+
+      if (focus.type === "switch"){
+        const s = env.dc.switches.find(x=>x.id===focus.id);
+        const uplinks = Math.round(rnd(2, 6));
+        rows.push(["Device", `${s.vendor} ${s.model}`]);
+        rows.push(["VLANs", `${s.vlans} active VLANs`]);
+        rows.push(["Uplinks", `${uplinks} uplinks (port-channels)`]);
+        rows.push(["Key risk", "CRC/drops impact app latency & user experience"]);
+        $("focusTag").textContent = "SWITCH";
+      }
+
+      if (focus.type === "router"){
+        const r = env.dc.routers.find(x=>x.id===focus.id);
+        const tunnels = Math.round(rnd(12, 38));
+        rows.push(["Device", `${r.vendor} ${r.model}`]);
+        rows.push(["WAN links", `${r.wans} circuits`]);
+        rows.push(["Tunnels", `${tunnels} VPN/SD-WAN tunnels`]);
+        rows.push(["Key risk", "Security events + WAN jitter drive outages"]);
+        $("focusTag").textContent = "ROUTER";
+      }
+
+      if (focus.type === "office"){
+        const o = env.offices.find(x=>x.id===focus.id);
+        const vlans = Math.round(rnd(4, 12));
+        rows.push(["Office", o.name]);
+        rows.push(["Users", `${o.usersPC} PCs • ${o.usersWiFi} Wi-Fi`]);
+        rows.push(["WAN", o.wan]);
+        rows.push(["Local VLANs", `${vlans} VLANs`]);
+        rows.push(["Key risk", "Wi-Fi retries & loss hurt productivity"]);
+        $("focusTag").textContent = "OFFICE";
+      }
+
+      if (focus.type === "server"){
+        const s = env.dc.servers.find(x=>x.id===focus.id);
+        const cpu = clamp(rnd(18, 92) + riskOfScope(focus)*12, 5, 98);
+        const rps = Math.round(rnd(80, 860));
+        rows.push(["Service", `${s.service} (${s.role})`]);
+        rows.push(["OS", s.os]);
+        rows.push(["Requests/sec", `${comma(rps)} rps`]);
+        rows.push(["CPU", `${fmt(cpu,0)}%`]);
+        rows.push(["Key risk", "Latency + error spikes impact customers"]);
+        $("focusTag").textContent = "SERVER";
+      }
+
+      if (focus.type === "wifi"){
+        const ap = Math.round(rnd(18, 40));
+        const channels = Math.round(rnd(8, 16));
+        rows.push(["Coverage", `${ap} access points`]);
+        rows.push(["Clients", `${comma(env.totals.usersWiFi)} Wi-Fi users`]);
+        rows.push(["Channels", `${channels} channels in use`]);
+        rows.push(["Key risk", "Congestion/interference → retries → poor UX"]);
+        $("focusTag").textContent = "WIFI";
+      }
+
+      // Render as grid rows
+      for (const [k, v] of rows){
+        const dk = document.createElement("div");
+        dk.className = "k";
+        dk.textContent = k;
+        const dv = document.createElement("div");
+        dv.className = "v";
+        dv.textContent = v;
+        kv.appendChild(dk);
+        kv.appendChild(dv);
+      }
+    }
+
+    /***************************************
+     * Render: Protocol traffic
+     ***************************************/
+    function renderProtocols(){
+      const host = $("protoGrid");
+      host.innerHTML = "";
+
+      // Convert shares to "Mbps" relative to bw
+      const totalMbps = state.bwGbps * 1000;
+
+      for (const p of state.protocols){
+        const row = document.createElement("div");
+        row.className = "protoRow";
+
+        const mbps = totalMbps * p.share;
+
+        row.innerHTML = `
+          <div class="protoRowTop">
+            <div><b>${p.port}</b> <span style="opacity:.8;">${p.name}</span></div>
+            <div>${fmt(p.share*100,1)}% • ${comma(fmt(mbps,0))} Mbps</div>
+          </div>
+          <div class="protoBar"><i style="width:${clamp(p.share*100, 4, 100)}%"></i></div>
+        `;
+
+        host.appendChild(row);
+      }
+    }
+
+    /***************************************
+     * Render: Alerts
+     ***************************************/
+    function renderAlerts(){
+      const tbody = $("alertRows");
+      tbody.innerHTML = "";
+
+      const alerts = state.alerts.length ? state.alerts : [makeAlert(), makeAlert(), makeAlert()];
+      const top = alerts.slice(0, 7);
+
+      for (const a of top){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="font-family:var(--mono); color:rgba(234,247,240,0.72);">${a.ts}</td>
+          <td style="font-family:var(--mono);">${a.src}</td>
+          <td>${a.msg}</td>
+          <td><span class="sev ${a.sev}"><i></i>${a.sev.toUpperCase()}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    /***************************************
+     * Render: Topology nodes (clickable)
+     ***************************************/
+    const nodes = [
+      // DC
+      { id:"SW-DC-01", type:"switch", x:140, y:95 },
+      { id:"SW-DC-02", type:"switch", x:250, y:85 },
+      { id:"RTR-EDGE-01", type:"router", x:390, y:95 },
+      { id:"RTR-EDGE-02", type:"router", x:330, y:155 },
+
+      { id:"APP-SRV-01", type:"server", x:180, y:145 },
+      { id:"APP-SRV-02", type:"server", x:240, y:140 },
+      { id:"APP-SRV-03", type:"server", x:300, y:135 },
+      { id:"APP-SRV-04", type:"server", x:210, y:175 },
+      { id:"APP-SRV-05", type:"server", x:280, y:175 },
+
+      // Offices
+      { id:"OFFICE-CITY", type:"office", x:600, y:165 },
+      { id:"OFFICE-CANARY", type:"office", x:725, y:150 },
+      { id:"OFFICE-WEST", type:"office", x:800, y:190 },
+
+      // WiFi logical
+      { id:"WIFI", type:"wifi", x:470, y:300 }
+    ];
+
+    function nodeStatus(n){
+      // Create per-node status from global + scope bias
+      const bias = riskOfScope({type:n.type, id:n.id});
+      const r = clamp((state.errPerSec/6.5)*0.45 + (state.lossPct/8)*0.25 + (state.idsPerMin/160)*0.25 + bias*0.30 + rnd(-0.06,0.08), 0, 1);
+      return severityFromRisk(r);
+    }
+
+    function nodeFill(sev){
+      if (sev === "bad") return "rgba(255,75,110,1)";
+      if (sev === "warn") return "rgba(255,204,51,1)";
+      return "rgba(67,255,142,1)";
+    }
+
+    function nodeLabel(n){
+      if (n.type === "office"){
+        const o = env.offices.find(x=>x.id===n.id);
+        return o ? o.name : n.id;
+      }
+      return n.id;
+    }
+
+    function renderTopology(){
+      const layer = document.getElementById("nodeLayer");
+      layer.innerHTML = "";
+
+      for (const n of nodes){
+        const sev = nodeStatus(n);
+        const isFocus = (focus.id === n.id);
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.style.cursor = "pointer";
+
+        // Glow ring
+        const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        ring.setAttribute("cx", n.x);
+        ring.setAttribute("cy", n.y);
+        ring.setAttribute("r", isFocus ? "18" : "14");
+        ring.setAttribute("fill", nodeFill(sev));
+        ring.setAttribute("opacity", isFocus ? "0.18" : "0.12");
+        g.appendChild(ring);
+
+        // Node dot
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", n.x);
+        c.setAttribute("cy", n.y);
+        c.setAttribute("r", isFocus ? "7" : "6");
+        c.setAttribute("fill", nodeFill(sev));
+        c.setAttribute("stroke", "rgba(255,255,255,0.22)");
+        c.setAttribute("stroke-width", "1.2");
+        c.setAttribute("filter", "url(#glow)");
+        g.appendChild(c);
+
+        // Label
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", n.x + 12);
+        t.setAttribute("y", n.y + 4);
+        t.setAttribute("font-size", "12");
+        t.setAttribute("font-family", "ui-monospace");
+        t.setAttribute("fill", "rgba(234,247,240,0.72)");
+        t.textContent = nodeLabel(n);
+        g.appendChild(t);
+
+        g.addEventListener("click", () => {
+          focus = { type: n.type, id: n.id };
+          $("pillScope").textContent = `Scope: ${prettyScope(focus)}`;
+          $("subtitle").textContent = subtitleForScope(focus);
+          $("focusSelect").value = `${focus.type}::${focus.id}`;
+          toast(`Focused: ${prettyScope(focus)}`);
+          renderAll();
+        });
+
+        layer.appendChild(g);
+      }
+    }
+
+    /***************************************
+     * Render all
+     ***************************************/
+    function renderAll(){
+      renderKPIs();
+      renderProtocols();
+      renderAlerts();
+      renderTopology();
+      renderFocusDetails();
+    }
+
+    /***************************************
+     * Controls
+     ***************************************/
+    $("btnPause").addEventListener("click", () => {
+      running = !running;
+      $("btnPause").textContent = running ? "Pause" : "Resume";
+      toast(running ? "Telemetry resumed ✅" : "Paused ⏸️");
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      state.bwGbps = 3.2;
+      state.errPerSec = 0.7;
+      state.idsPerMin = 18;
+      state.latencyMs = 24;
+      state.lossPct = 0.3;
+      state.healthPct = 99.4;
+      state.alerts = [];
+      focus = { type:"overview", id:"OVERVIEW" };
+      $("focusSelect").value = "overview::OVERVIEW";
+      $("pillScope").textContent = "Scope: Overview";
+      $("subtitle").textContent = subtitleForScope(focus);
+      toast("Reset complete ✅");
+      renderAll();
+    });
+
+    /***************************************
+     * Init
+     ***************************************/
+    initFocusSelect();
+    $("pillScope").textContent = `Scope: ${prettyScope(focus)}`;
+    $("subtitle").textContent = subtitleForScope(focus);
+    renderAll();
+    setInterval(tick, 950);
+  </script>
+</body>
+</html>
+
