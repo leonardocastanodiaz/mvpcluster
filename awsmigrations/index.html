@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AWS Migrations | Start Your Cloud Journey</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="description" content="AWS migrations for small and medium businesses." />
+
+  <style>
+    :root {
+      --bg-black: #000000;
+      --matrix-green: #00ff66;
+      --text-light: #e6ffe6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .lang-switch {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 0.9rem;
+    }
+
+    .lang-switch button {
+      background: none;
+      border: 1px solid var(--matrix-green);
+      color: var(--matrix-green);
+      padding: 5px 10px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+
+    .lang-switch button.active {
+      background: var(--matrix-green);
+      color: #000;
+    }
+
+    img.logo {
+      max-width: 140px;
+      margin-bottom: 20px;
+    }
+
+    img.banner {
+      width: 100%;
+      max-width: 1200px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+
+    h1 {
+      color: var(--matrix-green);
+      margin-top: 20px;
+    }
+
+    section {
+      padding: 60px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    h2 {
+      color: var(--matrix-green);
+      margin-bottom: 20px;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      margin-bottom: 15px;
+    }
+
+    .contact {
+      text-align: center;
+      border-top: 1px solid #003319;
+    }
+
+    .phone {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: var(--matrix-green);
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 10px;
+      font-size: 0.9rem;
+      color: #66cc99;
+    }
+
+    [data-lang] {
+      display: none;
+    }
+
+    [data-lang="en"] {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="lang-switch">
+    <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+    <button id="btn-es" onclick="setLang('es')">ESP</button>
+  </div>
+
+  <img src="logo.png" class="logo" alt="AWS Migrations Logo" />
+
+  <!-- TITLE -->
+  <h1 data-lang="en">AWS Migrations for Growing Businesses</h1>
+  <h1 data-lang="es">Migraciones AWS para Negocios en Crecimiento</h1>
+
+  <!-- INTRO -->
+  <p data-lang="en">
+    Helping small and medium businesses move from WordPress and managed platforms
+    to scalable AWS cloud infrastructure.
+  </p>
+
+  <p data-lang="es">
+    Ayudamos a pequeñas y medianas empresas a migrar desde WordPress y plataformas gestionadas
+    hacia una infraestructura escalable en AWS.
+  </p>
+
+  <img src="banner.png" class="banner" alt="Start Trip AWS Cloud" />
+</header>
+
+<!-- SERVICES -->
+<section>
+  <h2 data-lang="en">Services</h2>
+  <h2 data-lang="es">Servicios</h2>
+
+  <ul data-lang="en">
+    <li>AWS readiness check</li>
+    <li>WordPress and backend migration</li>
+    <li>Scalable and cost-efficient architecture</li>
+    <li>Performance and security improvements</li>
+    <li>No big-bang migrations</li>
+  </ul>
+
+  <ul data-lang="es">
+    <li>Evaluación inicial para AWS</li>
+    <li>Migración de WordPress y backend</li>
+    <li>Arquitectura escalable y eficiente en costos</li>
+    <li>Mejoras de rendimiento y seguridad</li>
+    <li>Sin migraciones bruscas</li>
+  </ul>
+</section>
+
+<!-- CONTACT -->
+<section class="contact">
+  <h2 data-lang="en">Contact</h2>
+  <h2 data-lang="es">Contacto</h2>
+
+  <p data-lang="en">
+    Thinking about your first move to AWS?<br>
+    Let’s talk before things break.
+  </p>
+
+  <p data-lang="es">
+    ¿Pensando en tu primer paso hacia AWS?<br>
+    Hablemos antes de que algo falle.
+  </p>
+
+  <div class="phone">
+    📞 +44 7907 173981
+  </div>
+</section>
+
+<footer>
+  © AWS Migrations · MVPCluster.online
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.querySelectorAll('[data-lang]').forEach(el => {
+      el.style.display = el.getAttribute('data-lang') === lang ? 'block' : 'none';
+    });
+
+    document.getElementById('btn-en').classList.remove('active');
+    document.getElementById('btn-es').classList.remove('active');
+    document.getElementById('btn-' + lang).classList.add('active');
+
+    document.documentElement.lang = lang;
+  }
+</script>
+
+</body>
+</html>
