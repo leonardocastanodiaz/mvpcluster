@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>iGPS | Tailor-Made GPS Solutions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="description" content="Tailor-made GPS solutions built and operated by developers for transport businesses in the UK." />
+
+  <style>
+    :root {
+      --brand-blue: #1F4FA3;
+      --brand-blue-hover: #2A66C7;
+      --bg-white: #FFFFFF;
+      --bg-light: #F4F6F9;
+      --text-main: #2E2E2E;
+      --text-secondary: #6B6F76;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-white);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 80px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Language switch */
+    .lang-switch {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+
+    .lang-switch button {
+      background: none;
+      border: 1px solid var(--brand-blue);
+      color: var(--brand-blue);
+      padding: 6px 10px;
+      margin-left: 5px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .lang-switch button.active {
+      background: var(--brand-blue);
+      color: #fff;
+    }
+
+    h1 {
+      color: var(--brand-blue);
+      font-size: 2.4rem;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: normal;
+      margin-bottom: 40px;
+      color: var(--text-secondary);
+    }
+
+    .idea {
+      background-color: var(--bg-light);
+      padding: 40px 30px;
+      border-radius: 8px;
+      margin-bottom: 50px;
+    }
+
+    .idea p {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+
+    .idea strong {
+      color: var(--brand-blue);
+    }
+
+    .highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 50px;
+    }
+
+    .highlight span {
+      color: var(--brand-blue);
+      font-weight: bold;
+    }
+
+    .contact {
+      border-top: 1px solid #dde2ea;
+      padding-top: 40px;
+    }
+
+    .contact p {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: var(--text-secondary);
+    }
+
+    .phone {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: var(--brand-blue);
+    }
+
+    footer {
+      margin-top: 60px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Language visibility */
+    [data-lang] {
+      display: none;
+    }
+
+    [data-lang="en"] {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Language buttons -->
+    <div class="lang-switch">
+      <img src="/igps/logo.png" class="logo" alt="iGPS Logo">
+      <img src="/igps/banner.png" class="banner" alt="iGPS Banner">
+      <button id="btn-en" class="active" onclick="setLang('en')">ENG</button>
+      <button id="btn-es" onclick="setLang('es')">ESP</button>
+    </div>
+
+    <!-- TITLE -->
+    <h1 data-lang="en">Tailor-Made GPS Solutions</h1>
+    <h1 data-lang="es">Soluciones GPS a Medida</h1>
+
+    <!-- SUBTITLE -->
+    <h2 data-lang="en">Built and operated by developers — not resellers</h2>
+    <h2 data-lang="es">Desarrolladas y operadas por desarrolladores — no revendedores</h2>
+
+    <!-- CORE IDEA -->
+    <div class="idea">
+      <p data-lang="en">
+        Most GPS platforms are closed, rigid and slow to change.
+      </p>
+      <p data-lang="es">
+        La mayoría de las plataformas GPS son cerradas, rígidas y lentas para cambiar.
+      </p>
+
+      <p data-lang="en">
+        <strong>iGPS is different.</strong>
+      </p>
+      <p data-lang="es">
+        <strong>iGPS es diferente.</strong>
+      </p>
+
+      <p data-lang="en">
+        Our GPS solutions are tailor-made and run by developers,
+        which means your system adapts to your business — not the other way around.
+      </p>
+      <p data-lang="es">
+        Nuestras soluciones GPS son a medida y gestionadas por desarrolladores,
+        lo que permite que el sistema se adapte a tu negocio — y no al revés.
+      </p>
+    </div>
+
+    <!-- HIGHLIGHTS -->
+    <div class="highlights">
+      <div class="highlight" data-lang="en">
+        <span>Flexibility</span> — features adapted to how your transport operation really works
+      </div>
+      <div class="highlight" data-lang="es">
+        <span>Flexibilidad</span> — funcionalidades adaptadas a cómo opera realmente tu empresa
+      </div>
+
+      <div class="highlight" data-lang="en">
+        <span>Adaptability</span> — easy integration with your existing tools and workflows
+      </div>
+      <div class="highlight" data-lang="es">
+        <span>Adaptabilidad</span> — integración sencilla con tus herramientas actuales
+      </div>
+
+      <div class="highlight" data-lang="en">
+        <span>Quick changes</span> — updates and improvements without waiting months
+      </div>
+      <div class="highlight" data-lang="es">
+        <span>Cambios rápidos</span> — mejoras y ajustes sin esperar meses
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="contact">
+      <p data-lang="en">
+        Operating transport or fleet services in the UK?<br>
+        Let’s talk.
+      </p>
+
+      <p data-lang="es">
+        ¿Operas servicios de transporte o flotas en el Reino Unido?<br>
+        Hablemos.
+      </p>
+
+      <div class="phone">
+        📞 +44 7907 173981
+      </div>
+    </div>
+
+    <footer>
+      © iGPS · Transport Technology by MVPCluster.online
+    </footer>
+
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.style.display = el.getAttribute('data-lang') === lang ? 'block' : 'none';
+      });
+
+      document.getElementById('btn-en').classList.remove('active');
+      document.getElementById('btn-es').classList.remove('active');
+      document.getElementById('btn-' + lang).classList.add('active');
+
+      document.documentElement.lang = lang;
+    }
+  </script>
+
+</body>
+</html>
